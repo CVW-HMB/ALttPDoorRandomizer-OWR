@@ -47,10 +47,10 @@ from source.enemizer.Enemizer import write_enemy_shuffle_settings
 
 
 JAP10HASH = '03a63945398191337e896e5771f77173'
-RANDOMIZERBASEHASH = 'eb1061713867a4a9454bcc44933126ca'
+RANDOMIZERBASEHASH = '7cedf41462ac98e91794366f751af819'
 
 limited_run_hashes = {
-    '2604' : 'f6db6681f0e28e8463c2cc9ac3a07f07',
+    '2604' : '127e318e0334febb67d39eaadc4d038e',
 }
 
 class JsonRom(object):
@@ -1264,9 +1264,10 @@ def patch_rom(world, rom, player, team, is_mystery=False, rom_header=None):
     rom.write_byte(0xF5F10, 0xF0) # bees are catchable
     rom.write_byte(0x180086, 0x00 if world.aga_randomness[player] else 0x01)  # set blue ball and ganon warp randomness
     rom.write_byte(0x1800A0, 0x01)  # return to light world on s+q without mirror
-    rom.write_byte(0x1800A1, 0x01)  # enable overworld screen transition draining for water level inside swamp
+    rom.write_byte(0x1800A1, 0x00 if world.logic[player] in ['hybridglitches', 'nologic'] else 0x01)  # enable overworld screen transition draining for water level inside swamp
     rom.write_byte(0x180174, 0x01 if world.fix_fake_world[player] else 0x00)
     rom.write_byte(0x18017E, 0x01) # Fairy fountains only trade in bottles
+    rom.write_byte(0x187033, 0x02 if world.enemy_shuffle[player] != 'none' else 0x00)  # offer spawn points during old man quest
 
     # Starting equipment
     if world.pseudoboots[player]:
@@ -1614,7 +1615,7 @@ def patch_rom(world, rom, player, team, is_mystery=False, rom_header=None):
                               | (0x02 if world.bigkeyshuffle[player] != 'none' else 0x00)
                               | (0x04 if world.mapshuffle[player] != 'none' or enable_menu_map_check else 0x00)
                               | (0x08 if world.compassshuffle[player] != 'none' else 0x00)  # free roaming items in menu
-                              | (0x10 if world.logic[player] == 'nologic' else 0)))  # boss icon
+                              | (0x10 if world.logic[player] in ['hybridglitches', 'nologic'] else 0)))  # boss icon
 
     def get_reveal_bytes(itemName):
         if world.prizeshuffle[player] != 'wild':
@@ -1647,7 +1648,8 @@ def patch_rom(world, rom, player, team, is_mystery=False, rom_header=None):
     player_name = '' if world.players == 1 else str(' (' + world.get_player_names(player) + ')')
     world.spoiler.dig_game_digs[player_name] = digging_game_rng
 
-    rom.write_byte(0x1800A3, 0x01)  # enable correct world setting behaviour after agahnim kills
+    rom.write_byte(0x1800A3, 0x00 if glitches_enabled else 0x01)  # enable correct world setting behaviour after agahnim kills
+    rom.write_byte(0x159A8, 0x02 if world.logic[player] in ['hybridglitches', 'nologic'] else 0x04)  # zelda S&Q mirror fix
     rom.write_byte(0x1800A4, 0x01 if not glitches_enabled else 0x00)  # enable POD EG fix
     rom.write_byte(0x180042, 0x01 if world.save_and_quit_from_boss else 0x00)  # Allow Save and Quit after boss kill
     rom.write_byte(0x180358, 0x01 if glitches_enabled else 0x00)
